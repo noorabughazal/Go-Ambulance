@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Thank you — Ambulance GO</title>
+<link rel="icon" href="imges/icons8-ambulance-64.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg: url("imges/3d-vector-ambulance-emergency-service-600nw-2346955289.webp");
+    --red:#ff4d4d;
+    --red2:#e63939;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:Poppins,system-ui,sans-serif;
+    display:flex; align-items:center; 
+    justify-content:flex-start;   
+    background: var(--bg) center/cover no-repeat fixed;
+    padding-left: 60px;       
+  }
+
+  .box{
+    background:rgba(255,255,255,0.92);
+    border-radius:20px;
+    padding:40px 60px;
+    text-align:center;
+    box-shadow:0 12px 30px rgba(0,0,0,.25);
+    max-width:480px;
+  }
+
+  .title{
+    font-weight:800; font-size:42px; font-style:italic; margin:0 0 14px;
+  }
+  .lead{
+    font-size:20px; margin:0 0 28px; color:#374151;
+  }
+
+  .back{
+    display:inline-block;
+    font-weight:700; font-size:20px;
+    color:#111; text-decoration:none;
+    border:2px solid var(--red);
+    border-radius:999px;
+    padding:12px 30px;
+    transition:all .25s ease;
+  }
+  .back:hover{
+    background:linear-gradient(135deg,var(--red),var(--red2));
+    color:#fff;
+    box-shadow:0 8px 20px rgba(230,57,57,.35);
+  }
+
+  @media(max-width:600px){
+    body{justify-content:center; padding-left:0;} 
+    .box{padding:30px 24px}
+    .title{font-size:32px}
+    .lead{font-size:16px}
+  }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1 class="title">Thank you!</h1>
+    <p class="lead">
+      We will reach you shortly. Stay safe.<br/>
+      If you’d like to track the trip, click below:
+    </p>
+    <a class="back" href="Welcome.html">Go to home</a>
+  </div>
+  <script>
+  const qs = new URLSearchParams(location.search);
+  const rideId = qs.get("rid");
+
+  const trackBtn = document.getElementById("trackBtn");
+  if(trackBtn && rideId){
+    trackBtn.href = `tracking.html?rid=${rideId}`;
+  }
+</script>
+
+</body>
+</html>

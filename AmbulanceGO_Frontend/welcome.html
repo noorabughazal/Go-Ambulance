@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Welcome — Ambulance GO</title>
+  <link rel="icon" href="imges/icons8-ambulance-64.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    :root { --red:#ff4d4d; --red2:#e63939; --ink:#111; --muted:#6b7280; }
+    *{box-sizing:border-box;}
+    body{
+      margin:0; font-family:'Poppins',sans-serif;
+      background:
+        linear-gradient(135deg, rgba(255,77,77,.35), rgba(255,255,255,.92)),
+        url("imges/images.png") no-repeat center center/cover;
+      color:#222; min-height:100vh;
+    }
+
+    .topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);border-bottom:1px solid rgba(0,0,0,.05);backdrop-filter:saturate(140%) blur(6px);}
+    .nav{max-width:1100px;margin:auto;display:flex;align-items:center;height:70px;padding:0 24px;}
+    .logo img{width:160px;height:auto}
+    .spacer{flex:1}
+    .nav a.link{margin-left:24px;font-weight:600;text-decoration:none;color:#1f2937;transition:.3s;}
+    .nav a.link:hover{color:var(--red2)}
+
+    .live-wrap{max-width:1100px;margin:16px auto 0;padding:0 18px;}
+    .live-banner{display:none;align-items:center;gap:14px;background:#fff;border:1px solid #fecaca;border-left:6px solid var(--red2);
+      border-radius:14px;padding:12px 14px;box-shadow:0 8px 16px rgba(0,0,0,.06);}
+    .live-banner.show{display:flex;}
+    .live-dot{width:10px;height:10px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 6px rgba(230,57,57,.15)}
+    .live-title{font-weight:800}
+    .live-sub{color:#6b7280; font-size:14px}
+    .live-actions{margin-left:auto; display:flex; gap:10px}
+    .btn-track,.btn-done{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;font-weight:700;text-decoration:none}
+    .btn-track{background:linear-gradient(135deg,var(--red),var(--red2)); color:#fff}
+    .btn-done{border:2px solid var(--red2); color:var(--red2); background:#fff}
+    .btn-done:hover{background:var(--red2); color:#fff}
+
+    .hero{max-width:1100px;margin:26px auto 60px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:0 18px;}
+    .hero img{width:100%;border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.1);}
+    .hero h1{font-size:42px;font-weight:800;margin:0;color:var(--ink);}
+    .hero p{margin:14px 0 28px;font-size:18px;color:#333;}
+    .request-btn{display:inline-flex;align-items:center;gap:12px;padding:16px 40px;background:linear-gradient(135deg,var(--red),var(--red2));
+      color:#fff;font-size:1.2rem;font-weight:700;border:none;border-radius:999px;
+      box-shadow:0 8px 24px rgba(230,57,57,.35);cursor:pointer;transition:.3s;text-decoration:none}
+    .request-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 12px 28px rgba(230,57,57,.45)}
+    .request-btn i{font-size:20px;}
+
+    .services{max-width:900px;margin:50px auto;display:grid;gap:20px;padding:0 18px;}
+    .card{background:#fff;border-radius:16px;padding:20px;display:flex;align-items:center;gap:18px;
+      box-shadow:0 6px 14px rgba(0,0,0,.06);transition:.25s;cursor:pointer}
+    .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+    .card-icon{background:rgba(255,77,77,.12);color:var(--red2);border-radius:12px;font-size:22px;padding:14px}
+    .card h3{margin:0;font-size:18px;color:#111}
+    .card p{margin:4px 0 0;font-size:14px;color:#555}
+
+    footer{text-align:center;color:#94a3b8;padding:30px;margin-top:40px;font-size:14px}
+
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr;gap:30px}
+      .hero h1{font-size:34px}
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <nav class="nav">
+    <a href="Home.html" class="logo"><img src="imges/logo-img.png" alt="Ambulance GO"></a>
+    <span class="spacer"></span>
+    <a href="Home.html" class="link">Home</a>
+    <a href="Record.html" class="link">Record</a>
+    <a href="Profile.html" class="link">Profile</a>
+  </nav>
+</header>
+
+<!-- بانر الرحلة المباشرة -->
+<div class="live-wrap">
+  <div id="liveBanner" class="live-banner" role="status" aria-live="polite">
+    <span class="live-dot" aria-hidden="true"></span>
+    <div>
+      <div class="live-title" id="liveTitle">Live trip</div>
+      <div class="live-sub" id="liveSub">Vehicle • En-route</div>
+    </div>
+    <div class="live-actions">
+      <a id="btnTrack" class="btn-track" href="tracking.html"><i class="fa-solid fa-location-crosshairs"></i> Track live</a>
+      <button id="btnDone" class="btn-done" type="button"><i class="fa-solid fa-circle-check"></i> Done</button>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <img src="imges/welcome.jpg" alt="Ambulance illustration">
+  <div>
+    <h1 id="welcomeTitle">Welcome back 👋</h1>
+    <p id="welcomeLead">We’re great to see you again! Book your ambulance in seconds, track it live, and get the fastest medical assistance right when you need it.</p>
+    <a id="reqBtn" href="#" class="request-btn"><i class="fa-solid fa-truck-medical"></i> Request Ambulance</a>
+  </div>
+</section>
+
+<section class="services">
+  <div class="card" onclick="alert('Nearby ambulances will be shown soon!')">
+    <div class="card-icon"><i class="fa-solid fa-truck-medical"></i></div>
+    <div>
+      <h3>Ambulances</h3>
+      <p>Check and track ambulances operating around your area in real-time.</p>
+    </div>
+  </div>
+  <div class="card" onclick="alert('Hospital transfer service coming soon!')">
+    <div class="card-icon"><i class="fa-solid fa-hospital"></i></div>
+    <div>
+      <h3>Hospitals Transfer</h3>
+      <p>Find hospitals near you and arrange direct transfers with a tap.</p>
+    </div>
+  </div>
+  <div class="card" onclick="location.href='about.html'">
+    <div class="card-icon"><i class="fa-solid fa-circle-info"></i></div>
+    <div>
+      <h3>About Us</h3>
+      <p>Learn more about our mission and vision to serve Gaza better.</p>
+    </div>
+  </div>
+  <div class="card" onclick="location.href='first-aid.html'">
+    <div class="card-icon"><i class="fa-solid fa-briefcase-medical"></i></div>
+    <div>
+      <h3>First Aid</h3>
+      <p>Quick first aid tips for bleeding, burns, choking, and CPR.</p>
+    </div>
+  </div>
+</section>
+
+<footer>© 2025 Ambulance GO. All rights reserved.</footer>
+<script>
+const token = localStorage.getItem("token");
+const userId = localStorage.getItem("user_id");
+
+// ترحيب بالاسم لو جاي من login
+const params = new URLSearchParams(window.location.search);
+const name = params.get("name");
+if(name){
+  welcomeTitle.textContent = `Welcome back, ${name} 🚑`;
+  welcomeLead.textContent  = `Hi ${name}, great to see you again!`;
+}
+
+// عرض البانر لو في رحلة نشطة
+try{
+  const active = JSON.parse(localStorage.getItem('activeRide') || 'null');
+  if(active && active.status !== 'completed'){
+    const rideId = active.id || active.request_id || active.request?.id;
+    if(rideId){
+      liveTitle.textContent = `Live trip with ${active.driver?.name || 'your driver'}`;
+      liveSub.textContent   = `Vehicle ${active.driver?.vehicle || '—'} • En-route`;
+      btnTrack.href = `tracking.html?rid=${encodeURIComponent(rideId)}`;
+      liveBanner.classList.add('show');
+    } else {
+      console.warn("⚠️ ما في Ride ID مخزن بالـ activeRide:", active);
+    }
+  }
+}catch(err){
+  console.error("Error loading activeRide:", err);
+}
+
+// إنهاء الرحلة من البانر
+btnDone?.addEventListener('click', ()=>{
+  localStorage.removeItem('activeRide');
+  liveBanner.classList.remove('show');
+});
+
+// زر Request Ambulance → مباشرة للخريطة
+document.getElementById("reqBtn").addEventListener("click", (e)=>{
+  e.preventDefault();
+  if(!token || !userId){
+    alert("Please login again.");
+    window.location.href = "login.html";
+    return;
+  }
+  window.location.href = "map.html";
+});
+</script>
+
+</body>
+</html>

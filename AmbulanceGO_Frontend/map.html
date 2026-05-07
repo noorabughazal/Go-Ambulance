@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Select pickup location — Ambulance GO</title>
+  <link rel="icon" href="imges/icons8-ambulance-64.png">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    :root{ --red:#ff4d4d; --red2:#e63939; }
+    body{ margin:0; font-family:Poppins,sans-serif; }
+    #map{ height:100vh; width:100% }
+
+    .search-card{position:absolute;z-index:800;top:20px;left:20px;width:min(500px,calc(100% - 48px));
+      background:#fff;border-radius:16px;padding:14px;box-shadow:0 12px 28px rgba(0,0,0,.12);}
+    .search-input{width:100%;height:48px;border:1.5px solid #e5e7eb;border-radius:999px;
+      padding:0 16px;font-size:15px;outline:none;}
+    .addr{margin:10px 2px 8px;font-size:14px;color:#374151}
+    .chips{display:flex;gap:10px;flex-wrap:wrap}
+    .chip{background:#f3f4f6;border-radius:999px;padding:6px 12px;font-size:13px;color:#111}
+
+    .actions{position:absolute;right:20px;top:20px;z-index:800;display:flex;gap:10px;}
+    .btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;
+      border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(230,57,57,.28);}
+
+    .panel{
+      position:absolute; right:20px; bottom:20px; z-index:800;
+      width:min(360px, 90vw); background:#fff; border-radius:16px; padding:12px;
+      box-shadow:0 12px 28px rgba(0,0,0,.12);
+    }
+    .panel h4{ margin:6px; font-size:16px; }
+    .item{ display:flex; align-items:center; gap:10px; padding:10px;
+      border:1px solid #eef2f7; border-radius:12px; margin-bottom:8px; }
+    .item .ic{ width:36px; height:36px; display:grid; place-items:center; border-radius:10px;
+      background:rgba(255,77,77,.12); color:#e63939 }
+    .item h5{ margin:0; font-size:14px }
+    .item p{ margin:2px 0 0; font-size:12px; color:#6b7280 }
+    .item .use{ margin-left:auto }
+    .item .use button{ border:none; border-radius:999px; padding:6px 12px; font-weight:700;
+      cursor:pointer; background:linear-gradient(135deg,var(--red),var(--red2)); color:#fff; }
+  </style>
+</head>
+<body>
+
+<div class="search-card">
+  <input id="search" class="search-input" placeholder="Search in Gaza (street, place, ...)" />
+  <div id="addr" class="addr">Move the pin or search for your pickup point.</div>
+  <div class="chips">
+    <span id="latChip" class="chip">lat: —</span>
+    <span id="lngChip" class="chip">lng: —</span>
+  </div>
+</div>
+
+<div class="actions">
+  <button id="btnLocate" class="btn-primary"><i class="fa-solid fa-location-crosshairs"></i> Use my location</button>
+  <button id="btnConfirm" class="btn-primary"><i class="fa-solid fa-location-dot"></i> Confirm location</button>
+</div>
+
+<div class="panel" id="hospitalPanel" hidden>
+  <h4>Nearest hospitals/clinics</h4>
+  <div id="hospitalList"></div>
+</div>
+
+<div id="map"></div>
+
+<script>
+const GAZA = {lat:31.5241, lng:34.4500};
+const map = L.map('map').setView(GAZA, 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+
+// draggable marker
+const marker = L.marker(GAZA,{draggable:true}).addTo(map);
+
+const addrEl = document.getElementById("addr");
+const latChip = document.getElementById("latChip");
+const lngChip = document.getElementById("lngChip");
+const listEl  = document.getElementById("hospitalList");
+const panel   = document.getElementById("hospitalPanel");
+
+async function reverseGeocode(lat,lng){
+  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+  const j = await r.json();
+  return j.display_name || "Selected location";
+}
+
+async function updateFromMarker(){
+  const {lat,lng} = marker.getLatLng();
+  latChip.textContent = `lat: ${lat.toFixed(6)}`;
+  lngChip.textContent = `lng: ${lng.toFixed(6)}`;
+  addrEl.textContent  = await reverseGeocode(lat,lng);
+  fetchHospitals(lat,lng);
+}
+marker.on("moveend", updateFromMarker);
+updateFromMarker();
+
+// البحث
+document.getElementById("search").addEventListener("keydown", async e=>{
+  if(e.key==="Enter"){
+    const q=e.target.value.trim();
+    if(!q) return;
+    const url=`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&countrycodes=ps`;
+    const r=await fetch(url); const arr=await r.json();
+    if(arr[0]){
+      const {lat,lon,display_name}=arr[0];
+      marker.setLatLng([lat,lon]); map.setView([lat,lon],16);
+      addrEl.textContent=display_name;
+      fetchHospitals(lat,lon);
+    }
+  }
+});
+
+// مستشفيات قريبة
+async function fetchHospitals(lat,lng){
+  panel.hidden=false;
+  listEl.innerHTML="Loading...";
+  const query=`
+    [out:json][timeout:25];
+    (
+      node["amenity"~"hospital|clinic"](around:4000,${lat},${lng});
+      way["amenity"~"hospital|clinic"](around:4000,${lat},${lng});
+      relation["amenity"~"hospital|clinic"](around:4000,${lat},${lng});
+    );
+    out center tags;
+  `;
+  try{
+    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:query});
+    const data=await r.json();
+    listEl.innerHTML="";
+    (data.elements||[]).slice(0,5).forEach(el=>{
+      const hlat=el.lat||el.center?.lat, hlng=el.lon||el.center?.lon;
+      const name=el.tags?.name||"Unnamed hospital";
+      const row=document.createElement("div");
+      row.className="item";
+      row.innerHTML=`
+        <div class="ic"><i class="fa-solid fa-house-chimney-medical"></i></div>
+        <div><h5>${name}</h5><p>${hlat.toFixed(4)}, ${hlng.toFixed(4)}</p></div>
+        <div class="use"><button>Use</button></div>`;
+      row.querySelector("button").onclick=()=>{
+        // نخزن بيانات المستشفى المختارة
+        localStorage.setItem("drop_addr", name);
+        localStorage.setItem("drop_lat", hlat);
+        localStorage.setItem("drop_lng", hlng);
+
+        alert(`تم اختيار: ${name}`);
+      };
+      listEl.appendChild(row);
+    });
+  }catch(e){ listEl.innerHTML="Failed to load hospitals."; }
+}
+
+// Confirm
+document.getElementById("btnConfirm").onclick=()=>{
+  const {lat,lng}=marker.getLatLng();
+  const addr=addrEl.textContent||"";
+
+  // نخزن البيانات في localStorage
+  localStorage.setItem("pickup_addr", addr);
+  localStorage.setItem("pickup_lat", lat);
+  localStorage.setItem("pickup_lng", lng);
+
+  // انتقال للصفحة التالية
+  window.location.href="request.html";
+};
+
+// Locate
+document.getElementById("btnLocate").onclick=()=>{
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const ll={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    marker.setLatLng(ll); map.setView(ll,16);
+    addrEl.textContent=await reverseGeocode(ll.lat,ll.lng);
+    fetchHospitals(ll.lat,ll.lng);
+  },()=>alert("Unable to access location."));
+};
+
+// ✅ أول ما يفتح الصفحة يطلب الموقع
+window.onload=()=>{
+  document.getElementById("btnLocate").click();
+};
+</script>
+</body>
+</html>

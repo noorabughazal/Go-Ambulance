@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact — Ambulance GO</title>
+  <link rel="icon" href="imges/icons8-ambulance-64.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet"/>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --primary:#ff4d4d;
+      --secondary:#e63939;
+      --text:#222;
+      --border:#ff4d4d;
+    }
+    body{
+      font-family:'Open Sans',sans-serif;
+      margin:0;
+      background:#fff;
+      color:var(--text);
+    }
+    .navbar{
+      padding:0 40px; height:70px; background:#fff; border-bottom:1px solid #eee;
+    }
+    .go-logo-img{ width:160px; height:auto }
+    .navbar .nav-link{
+      color:var(--text)!important; font-weight:600;
+      margin:0 14px; transition:.2s;
+    }
+    .navbar .nav-link:hover{ color:var(--primary)!important }
+    .navbar .active-pill{
+      background:var(--primary);
+      color:#fff!important;
+      border-radius:28px;
+      padding:6px 20px;
+    }
+
+    .contact-wrap{ max-width:980px; margin:60px auto 40px; padding:0 18px; }
+    .page-title{
+      font-family:'Poppins',sans-serif; font-weight:800;
+      color:var(--primary); text-align:center; font-size:44px; margin:18px 0 24px;
+    }
+    .page-title .underline{
+      display:inline-block; border-bottom:4px solid var(--primary); padding-bottom:6px;
+    }
+
+    .label-col{
+      font-weight:700; font-size:1.05rem; color:#000;
+      display:flex; align-items:center; justify-content:flex-end; white-space:nowrap;
+    }
+    .pill-input, .pill-textarea{
+      border:2px solid var(--border); border-radius:22px;
+      background:#fff; padding:14px 18px; width:100%; color:#111;
+      outline:none; transition:border-color .15s ease;
+    }
+    .pill-input::placeholder, .pill-textarea::placeholder{ color:#bdbdbd }
+    .pill-input:focus, .pill-textarea:focus{ border-color:var(--secondary) }
+    .pill-textarea{ min-height:140px; resize:vertical }
+
+    .btn-send{
+      display:inline-flex; align-items:center; gap:10px;
+      background:linear-gradient(180deg,var(--primary),var(--secondary));
+      color:#fff; border:none; border-radius:999px; padding:14px 34px;
+      font-weight:800; font-size:1.15rem; box-shadow:0 8px 20px rgba(230,57,57,.28);
+    }
+    .btn-send:hover{ filter:brightness(1.05); color:#fff }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container d-flex justify-content-between align-items-center">
+    <a class="navbar-brand d-flex align-items-center" href="Home.html#home">
+      <img src="imges/logo-img.png" alt="Ambulance GO" class="go-logo-img">
+    </a>
+    <div class="collapse navbar-collapse justify-content-end">
+      <ul class="navbar-nav d-none d-lg-flex">
+        <li class="nav-item"><a class="nav-link" href="Home.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link active-pill" href="Contact.html">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="contact-wrap">
+  <h1 class="page-title"><span class="underline">Contact us</span></h1>
+
+  <form id="contactForm" class="mt-2" novalidate>
+    <div class="row g-3 align-items-center mb-2">
+      <div class="col-lg-2 label-col">Email:</div>
+      <div class="col-lg-10">
+        <input type="email" id="email" class="pill-input" placeholder="Enter your email address" required>
+      </div>
+    </div>
+
+    <div class="row g-3 align-items-center mb-2">
+      <div class="col-lg-2 label-col">Full Name:</div>
+      <div class="col-lg-10">
+        <input type="text" id="name" class="pill-input" placeholder="Enter your full name" required>
+      </div>
+    </div>
+
+    <div class="row g-3 align-items-center mb-2">
+      <div class="col-lg-2 label-col">Contact no:</div>
+      <div class="col-lg-10">
+        <input type="tel" id="phone" class="pill-input" placeholder="Enter your contact number" required>
+      </div>
+    </div>
+
+    <div class="row g-3 align-items-start mb-3">
+      <div class="col-lg-2 label-col" style="align-items:flex-start;padding-top:10px;">Message:</div>
+      <div class="col-lg-10">
+        <textarea id="message" class="pill-textarea" placeholder="Enter your message" required></textarea>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <button type="submit" class="btn-send">
+        Send <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+  </form>
+</main>
+
+<footer class="py-4 text-center">
+  <div class="container">
+    <small class="text-muted">&copy; 2025 Ambulance GO. All Rights Reserved.</small>
+  </div>
+</footer>
+
+<script>
+  const form = document.getElementById('contactForm');
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+
+    const email = document.getElementById('email').value.trim();
+    const name  = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const msg   = document.getElementById('message').value.trim();
+
+    // تحقق من الايميل
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    if(!emailOk){ alert("الرجاء إدخال بريد إلكتروني صحيح."); return; }
+
+    // تحقق من الاسم
+    if(name.length < 2){ alert("الرجاء إدخال اسم صحيح."); return; }
+
+    // تحقق من الهاتف
+    const phoneOk = /^[0-9+\-\s()]{6,}$/.test(phone);
+    if(!phoneOk){ alert("الرجاء إدخال رقم هاتف صحيح (6 أرقام على الأقل)."); return; }
+
+    // تحقق من الرسالة
+    if(msg.length < 5){ alert("الرسالة قصيرة جدًا."); return; }
+
+    // نجاح الإرسال
+    alert("تم إرسال رسالتك بنجاح ✅");
+    form.reset();
+  });
+</script>
+</body>
+</html>

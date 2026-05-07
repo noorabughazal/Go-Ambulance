@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Record — Ambulance GO</title>
+<link rel="icon" href="imges/icons8-ambulance-64.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+
+<style>
+  :root{--red:#ff4d4d;--red2:#e63939;--ink:#111;--muted:#6b7280;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#fff}
+
+  .topbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #eee}
+  .nav{max-width:1100px;margin:auto;height:66px;display:flex;align-items:center;gap:14px;padding:0 18px}
+  .nav img{height:200px}
+  .sp{flex:1}
+  .nav a{color:#222;text-decoration:none;font-weight:600}
+  .nav a:hover{color:var(--red2)}
+
+  .wrap{max-width:1100px;margin:20px auto;padding:0 18px}
+
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 18px}
+  .search{display:flex;align-items:center;border:1px solid #eee;border-radius:999px;padding:8px 12px;background:#fff}
+  .search input{border:0;outline:0;font:inherit;width:220px}
+  .search i{color:#9aa0a6;margin-right:6px}
+  .date-filter{display:flex;gap:8px;align-items:center}
+  .date-filter input{border:1px solid #ddd;border-radius:8px;padding:6px 10px;font:inherit}
+
+
+  .card{background:var(--card);border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,.06);padding:16px;margin:12px 0}
+  .hdr{display:flex;align-items:center;gap:12px}
+  .ic{background:rgba(255,77,77,.12);color:var(--red2);border-radius:12px;padding:12px;font-size:20px}
+  .ttl{font-weight:800}
+  .meta{color:var(--muted);font-size:13px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .badge{background:#fff7f7;border:1px solid #ffd4d4;border-radius:999px;padding:4px 10px;font-size:12px;color:#7a2e2e;font-weight:700}
+  .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:10px}
+  .btns{display:flex;gap:8px}
+  .btn{border:1px solid var(--red2);color:var(--red2);background:#fff;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--red),var(--red2));border:0;color:#fff}
+  .btn:hover{filter:brightness(.98)}
+  .empty{color:#8c8c8c;text-align:center;margin:40px 0}
+
+  .live{display:none;align-items:center;gap:14px;background:#fff;border:1px solid #fecaca;border-left:6px solid var(--red2);
+        border-radius:14px;padding:12px 14px;box-shadow:0 8px 16px rgba(0,0,0,.06);margin-bottom:16px}
+  .live.show{display:flex}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 6px rgba(230,57,57,.15)}
+
+  @media (max-width:700px){
+    .search input{width:140px}
+    .date-filter{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <nav class="nav">
+    <a href="Home.html"><img src="imges/logo-img.png" alt="Ambulance GO"></a>
+    <div class="sp"></div>
+    <a href="Home.html">Home</a>
+    <a href="Record.html" style="color:#e63939">Record</a>
+    <a href="Profile.html">Profile</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <div id="live" class="live">
+    <span class="dot"></span>
+    <div>
+      <div class="ttl" id="liveTitle">Live trip</div>
+      <div class="meta" id="liveMeta">En-route</div>
+    </div>
+    <div class="sp"></div>
+    <button class="btn primary" id="liveTrack"><i class="fa-solid fa-location-crosshairs me-1"></i> Track live</button>
+    <button class="btn" id="liveDone"><i class="fa-solid fa-circle-check me-1"></i> Done</button>
+  </div>
+
+
+  <div class="toolbar">
+    <div class="search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="q" placeholder="Search by address or driver...">
+    </div>
+    <div class="date-filter">
+      <label for="from">From:</label>
+      <input type="date" id="from">
+      <label for="to">To:</label>
+      <input type="date" id="to">
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <div id="empty" class="empty" style="display:none">No rides yet.</div>
+</div>
+
+<script>
+if(!localStorage.getItem('rides')){
+  const sample = [
+    {id:'R-1023', when:'2025-08-10 14:05', pickup:'Khan Yunis, Road 5', drop:'Al-Shifa Hospital', driver:'Ahmed Ali', plate:'HS785K', status:'completed', km:3.1, eta:9},
+    {id:'R-1024', when:'2025-08-13 09:12', pickup:'Rimal, Gaza', drop:'Indonesian Hospital', driver:'Omar S.', plate:'GS231M', status:'cancelled', km:5.3, eta:14},
+    {id:'R-1025', when:'2025-08-14 18:41', pickup:'Tal Al-Hawa', drop:'European Gaza Hospital', driver:'Hani K.', plate:'RT904A', status:'scheduled', km:7.2, eta:16}
+  ];
+  localStorage.setItem('rides', JSON.stringify(sample));
+}
+
+try{
+  const active = JSON.parse(localStorage.getItem('activeRide')||'null');
+  if(active && active.status!=='completed'){
+    live.classList.add('show');
+    liveTitle.textContent = `Live trip with ${active.driver?.name || 'driver'}`;
+    liveMeta.textContent  = `Vehicle ${active.driver?.vehicle || '—'} • En-route`;
+    liveTrack.onclick = ()=> location.href = `tracking.html?rid=${encodeURIComponent(active.id)}`;
+    liveDone.onclick   = ()=>{ localStorage.removeItem('activeRide');  live.classList.remove('show'); };
+  }
+}catch{}
+
+const listEl = document.getElementById('list');
+const emptyEl= document.getElementById('empty');
+const q      = document.getElementById('q');
+const fromEl = document.getElementById('from');
+const toEl   = document.getElementById('to');
+
+
+
+function badge(txt){return `<span class="badge">${txt}</span>`}
+function card(r){
+  const statusBadge = badge(r.status[0].toUpperCase()+r.status.slice(1));
+  return `
+  <div class="card">
+    <div class="hdr">
+      <div class="ic"><i class="fa-solid fa-truck-medical"></i></div>
+      <div>
+        <div class="ttl">${r.pickup} → ${r.drop}</div>
+        <div class="meta">${r.when} • Driver: ${r.driver} • ${r.plate}</div>
+        <div class="badges">${statusBadge} ${badge(r.km+' km')} ${badge(r.eta+' min')}</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="meta">ID: ${r.id}</div>
+      <div class="btns">
+        <button class="btn" onclick="rebook('${encodeURIComponent(r.drop)}')">Rebook</button>
+        <button class="btn" onclick="alert('Receipt will be available soon')">Details</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const rides = JSON.parse(localStorage.getItem('rides')||'[]');
+  const text = q.value.trim().toLowerCase();
+  const from = fromEl.value ? new Date(fromEl.value) : null;
+  const to   = toEl.value ? new Date(toEl.value) : null;
+
+  const filtered = rides.filter(r=>{
+    const okQ = !text || (r.pickup+r.drop+r.driver).toLowerCase().includes(text);
+    const rideDate = new Date(r.when);
+    const okFrom = !from || rideDate >= from;
+    const okTo   = !to || rideDate <= to;
+    return okQ && okFrom && okTo;
+  });
+
+  listEl.innerHTML = filtered.map(card).join('');
+  emptyEl.style.display = filtered.length? 'none':'block';
+}
+render();
+
+q.addEventListener('input', render);
+fromEl.addEventListener('change', render);
+toEl.addEventListener('change', render);
+
+window.rebook = function(dropAddr){
+  const url = `request.html?drop_addr=${dropAddr}`;
+  location.href = url;
+};
+</script>
+</body>
+</html>

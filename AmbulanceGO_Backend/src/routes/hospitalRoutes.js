@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const c = require('../controllers/hospitalController');
+router.get('/', c.getHospitals);
+router.get('/:id', c.getHospitalById);
+router.post('/', c.createHospital);
+router.put('/:id', c.updateHospital);
+router.delete('/:id', c.deleteHospital);
+router.get('/:id/ambulances', c.getHospitalAmbulances);
+module.exports = router;

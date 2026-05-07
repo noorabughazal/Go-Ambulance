@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Track live — Ambulance GO</title>
+<link rel="icon" href="imges/icons8-ambulance-64.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+<style>
+  :root{ --red:#ff4d4d; --red2:#e63939; }
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#fff}
+  .wrap{max-width:1100px;margin:16px auto;padding:0 16px}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .title{font-weight:800;font-size:22px;margin:0}
+  .badge{margin-left:auto;background:#fff7f7;border:1px solid #ffd4d4;border-radius:999px;padding:6px 12px;font-weight:700;color:#7a2e2e}
+  #map{height:70vh;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.08)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .pill{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:999px;padding:8px 12px}
+  .actions{margin-top:12px;display:flex;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;cursor:pointer}
+  .btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}
+  .btn-ghost{border:2px solid var(--red2);color:var(--red2);background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 class="title" id="t">Tracking your ambulance…</h1>
+    <span class="badge" id="b">En-route</span>
+  </div>
+  <div id="map"></div>
+  <div class="row">
+    <span class="pill" id="p1">Driver: —</span>
+    <span class="pill" id="p2">Vehicle: —</span>
+    <span class="pill" id="p3">Pickup: —</span>
+    <span class="pill" id="p4">Drop: —</span>
+  </div>
+  <div class="actions">
+    <button id="back" class="btn btn-primary"><i class="fa-solid fa-arrow-left-long"></i> Back</button>
+    <button id="finish" class="btn btn-ghost" type="button"><i class="fa-solid fa-circle-check"></i> Mark as done</button>
+  </div>
+</div>
+
+<script>
+const API   = "http://localhost:5000";
+const token = localStorage.getItem("token");
+const qs    = new URLSearchParams(location.search);
+const reqId = qs.get("rid");
+
+if(!reqId || reqId === "undefined"){
+  alert("Invalid request. Redirecting...");
+  location.href = "welcome.html";
+}
+
+// عناصر
+const t  = document.getElementById("t");
+const b  = document.getElementById("b");
+const p1 = document.getElementById("p1");
+const p2 = document.getElementById("p2");
+const p3 = document.getElementById("p3");
+const p4 = document.getElementById("p4");
+
+// الخريطة
+const map = L.map('map').setView([31.5241,34.45], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+
+// أيقونة سيارة إسعاف
+const ambIcon = L.divIcon({html:'🚑',className:'',iconSize:[24,24],iconAnchor:[12,12]});
+const car = L.marker([31.5241,34.45], {icon:ambIcon}).addTo(map);
+
+let pickM, dropM, path, timer;
+
+// جلب بيانات الرحلة
+async function fetchRide(){
+  try{
+    const res = await fetch(`${API}/api/requests/${reqId}`, {
+      headers:{Authorization:`Bearer ${token}`}
+    });
+    const data = await res.json();
+    if(!res.ok){ throw new Error(data.error||"Error"); }
+
+    // تحديث النصوص
+    t.textContent  = `Tracking ${data.driver?.name || "driver"}…`;
+    b.textContent  = data.status || "En-route";
+    p1.textContent = `Driver: ${data.driver?.name || "—"}`;
+    p2.textContent = `Vehicle: ${data.driver?.vehicle || "—"}`;
+    p3.textContent = `Pickup: ${data.pickup_location || "—"}`;
+    p4.textContent = `Drop: ${data.drop_location || "—"}`;
+
+    // الإحداثيات
+    const start = data.pickup_coords || {lat:31.5241,lng:34.45};
+    const end   = data.drop_coords   || {lat:31.535,lng:34.47};
+    const loc   = data.currentLocation || start;
+
+    // markers
+    if(!pickM){ pickM=L.marker(start).addTo(map).bindPopup("Pickup"); }
+    if(!dropM){ dropM=L.marker(end).addTo(map).bindPopup("Drop"); }
+
+    // تحديث السيارة + الخط
+    car.setLatLng([loc.lat, loc.lng]);
+    if(path){
+      path.setLatLngs([start, [loc.lat, loc.lng], end]);
+    } else {
+      path=L.polyline([start,[loc.lat, loc.lng],end],{color:"#e63939",weight:4}).addTo(map);
+      map.fitBounds(path.getBounds(),{padding:[30,30]});
+    }
+
+    // لو خلصت
+    if(data.status==="completed" || data.status==="arrived"){
+      clearInterval(timer);
+      b.textContent = "Arrived";
+      car.bindPopup("Arrived").openPopup();
+    }
+
+  }catch(err){
+    console.error("Error fetching ride:", err);
+    clearInterval(timer);
+    alert("Failed to fetch ride info");
+  }
+}
+
+// تحديث كل 5 ثواني
+fetchRide();
+timer = setInterval(fetchRide, 5000);
+
+// زر Back
+document.getElementById("back").addEventListener("click", ()=>{
+  location.href = "welcome.html";
+});
+
+// زر إنهاء الرحلة
+document.getElementById("finish").addEventListener("click", async ()=>{
+  try{
+    const res = await fetch(`${API}/api/requests/${reqId}/complete`,{
+      method:"PUT",
+      headers:{
+        "Content-Type": "application/json",
+        Authorization:`Bearer ${token}`
+      }
+    });
+    if(res.ok){
+      localStorage.removeItem("activeRide");
+      alert("✅ Ride marked as done");
+      clearInterval(timer);
+      location.href = "welcome.html?done=1"; // يرجع للـ Welcome مع رسالة
+    } else {
+      const err = await res.json();
+      alert("❌ Couldn't complete the ride: " + (err.error || ""));
+    }
+  }catch(err){ 
+    alert("❌ Server error");
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Request — Ambulance GO</title>
+  <link rel="icon" href="imges/icons8-ambulance-64.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+  <style>
+    :root{
+      --tomato:#ff4d4d;
+      --tomato-2:#e63939;
+      --ink:#111;
+      --muted:#6b7280;
+      --card:#fff;
+      --chip:#f3f4f6;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Poppins,system-ui,sans-serif;
+      background:
+        radial-gradient(1200px 500px at 20% -10%, rgba(255,77,77,.20), transparent 60%),
+        radial-gradient(800px 400px at 110% 15%, rgba(255,77,77,.15), transparent 55%),
+        #fff;
+      color:#222;
+    }
+
+    .wrap{max-width:1100px;margin:26px auto;padding:0 18px}
+
+    .topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+    .back{color:#ef4444;text-decoration:none;font-weight:700}
+    .back i{margin-right:8px}
+    .logo{margin-left:auto}
+    .logo img{height:90px}
+
+    .card{background:var(--card);border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.06);padding:18px}
+
+    .driver-row{display:flex;align-items:center;gap:14px}
+    .driver{display:flex;align-items:center;gap:12px}
+    .driver img{width:52px;height:52px;border-radius:50%}
+    .rate{color:#f59e0b;font-weight:800}
+    .pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px dashed #fca5a5;color:#ef4444;padding:6px 12px;border-radius:999px;font-size:12px}
+    .plate{margin-left:10px;background:#eefcf1;border:1px solid #a7f3d0;color:#0f766e;padding:6px 12px;border-radius:999px;font-weight:800}
+
+    .form{margin-top:16px}
+    .row{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:center;margin:12px 0}
+    label{font-weight:800}
+    .input{height:50px;border:1.6px solid #e5e7eb;border-radius:14px;padding:0 14px;font-size:15px;width:100%}
+    .input:focus{outline:none;border-color:var(--tomato)}
+    textarea.input{min-height:120px;padding:12px 14px;resize:vertical}
+
+    .with-icon{position:relative}
+    .with-icon .icon{
+      position:absolute;right:12px;top:50%;transform:translateY(-50%);
+      color:#9aa0a6; cursor:pointer; transition:.2s; font-size:19px;
+    }
+    .with-icon .icon:hover{color:var(--tomato); transform:translateY(-50%) scale(1.06)}
+
+    .chips{display:flex;gap:10px;flex-wrap:wrap}
+    .chip{
+      background:var(--chip);border:1px solid #e5e7eb;border-radius:999px;
+      padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;user-select:none;
+    }
+    .chip.active{background:linear-gradient(180deg,var(--tomato),var(--tomato-2));border-color:transparent;color:#fff}
+
+    .mini{display:flex;gap:12px;flex-wrap:wrap}
+    .mini .k{background:#fff7f7;border:1px solid #ffd4d4;border-radius:12px;padding:8px 10px;font-size:12px;color:#7a2e2e}
+
+    .submit{display:flex;justify-content:center;margin:22px 0 6px}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;
+      background:linear-gradient(180deg,var(--tomato),var(--tomato-2));
+      color:#fff;border:none;border-radius:999px;padding:15px 34px;
+      font-weight:800;font-size:1.1rem;box-shadow:0 10px 22px rgba(230,57,57,.35);
+      cursor:pointer; transition:.15s;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .note{text-align:center;color:var(--muted);font-size:12px}
+
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:1000}
+    .toast{width:min(520px,92vw);background:#fff;border-radius:26px;padding:26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center}
+    .toast img{width:110px;height:110px;object-fit:contain;margin-bottom:8px}
+    .toast h3{margin:6px 0 0;font-size:22px}
+
+    @media (max-width:900px){
+      .row{grid-template-columns:1fr}
+      .topbar .logo{display:none}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a href="map.html" class="back"><i class="fa-solid fa-arrow-left-long"></i> Change pickup</a>
+    <div class="logo"><img src="imges/logo-img.png" alt="Ambulance GO"></div>
+  </div>
+
+  <div class="card">
+    <div class="driver-row">
+      <div class="driver">
+        <img src="imges/Omar.png" alt="Driver">
+        <div>
+          <div style="font-weight:800">Ahmed Ali <span class="rate">★ 4.0</span></div>
+          <div style="color:#6b7280;font-size:12px">EMT — 5 yrs experience</div>
+        </div>
+      </div>
+      <span class="pill">Arriving in ~2 min</span>
+      <span class="plate">HS785K</span>
+    </div>
+  </div>
+
+  <div class="card form">
+
+    <div class="row" style="margin-top:0">
+      <label>Request details</label>
+      <div class="mini">
+        <span class="k" id="estDist">~ — km</span>
+        <span class="k" id="estTime">~ — min ETA</span>
+      </div>
+    </div>
+
+    <!-- Pickup -->
+    <div class="row">
+      <label for="pickup">Pickup location</label>
+      <div class="with-icon">
+        <input id="pickup" class="input" placeholder="Select on map (auto-filled)" readonly>
+        <i id="editPickup" class="fa-solid fa-pen-to-square icon" title="Edit on map" tabindex="0" role="button"></i>
+      </div>
+    </div>
+
+    <!-- Drop-off -->
+    <div class="row">
+      <label for="drop">Drop-off Address</label>
+      <div class="with-icon">
+        <input id="drop" class="input" placeholder="e.g., Al-Shifa Hospital, Gaza">
+        <i id="searchDrop" class="fa-solid fa-magnifying-glass icon" title="Choose on map" tabindex="0" role="button"></i>
+      </div>
+    </div>
+
+    <!-- Service -->
+    <div class="row">
+      <label>Service type</label>
+      <div class="chips" id="svcChips">
+        <span class="chip active" data-val="basic">Basic</span>
+        <span class="chip" data-val="icu">ICU</span>
+        <span class="chip" data-val="neonatal">Neonatal</span>
+      </div>
+    </div>
+
+    <!-- Urgency -->
+    <div class="row">
+      <label>Urgency level</label>
+      <div class="chips" id="urgChips">
+        <span class="chip active" data-val="normal">Normal</span>
+        <span class="chip" data-val="urgent">Urgent</span>
+        <span class="chip" data-val="critical">Critical</span>
+      </div>
+    </div>
+
+    <!-- Patient -->
+    <div class="row">
+      <label>Patient</label>
+      <div style="display:grid;grid-template-columns:1.1fr .6fr .6fr;gap:10px">
+        <input id="pname" class="input" placeholder="Name (optional)">
+        <input id="page" class="input" placeholder="Age">
+        <select id="pgender" class="input">
+          <option value="" selected>Gender</option>
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="row">
+      <label for="ins">Instructions</label>
+      <textarea id="ins" class="input" placeholder="1- Wheelchair required for the patient.&#10;2- Oxygen support…"></textarea>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit">
+      <button id="submitBtn" class="btn"><i class="fa-solid fa-truck-medical"></i> Submit Request</button>
+    </div>
+    <div class="note">You can update drop-off or instructions while on the way.</div>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="toastMsg">
+  <div class="toast">
+    <img id="toastIcon" src="" alt="">
+    <h3 id="toastMsg">Waiting for request approval.</h3>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost:5000";
+const userId = localStorage.getItem("user_id");
+const token  = localStorage.getItem("token");
+
+// ✅ استرجاع اللوكيشن من URL أو من localStorage
+const params = new URLSearchParams(location.search);
+
+const pickupAddr = params.get("pickup_addr") || localStorage.getItem("pickup_addr");
+const dropAddr   = params.get("drop_addr")   || localStorage.getItem("drop_addr");
+
+if(pickupAddr){
+  document.getElementById("pickup").value = decodeURIComponent(pickupAddr);
+}
+if(dropAddr){
+  document.getElementById("drop").value = decodeURIComponent(dropAddr);
+}
+
+// عناصر
+const pickup   = document.getElementById("pickup");
+const drop     = document.getElementById("drop");
+const svcChips = document.getElementById("svcChips");
+const urgChips = document.getElementById("urgChips");
+const pname    = document.getElementById("pname");
+const page     = document.getElementById("page");
+const pgender  = document.getElementById("pgender");
+const ins      = document.getElementById("ins");
+const overlay  = document.getElementById("overlay");
+const toastMsg = document.getElementById("toastMsg");
+const toastIcon= document.getElementById("toastIcon");
+
+// chips
+function activeVal(box){ const el=box.querySelector(".chip.active"); return el?el.dataset.val:null; }
+function bindChips(id){
+  document.getElementById(id).addEventListener("click",e=>{
+    const c=e.target.closest(".chip"); if(!c) return;
+    [...e.currentTarget.querySelectorAll(".chip")].forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+  });
+}
+bindChips("svcChips"); bindChips("urgChips");
+
+function showOverlay(icon,msg){
+  toastIcon.src=icon; toastMsg.textContent=msg; overlay.style.display="flex";
+}
+
+// Submit
+document.getElementById("submitBtn").addEventListener("click", async ()=>{
+  if(!pickup.value.trim() || !drop.value.trim()){alert("Pickup and drop are required.");return;}
+  if(!userId){ alert("User not logged in!"); return; }
+
+  showOverlay("imges/icons8-hourglass-100.png","Sending request...");
+
+  try{
+    const res = await fetch(`${API}/api/requests`, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", Authorization:`Bearer ${token}` },
+      body:JSON.stringify({
+        user_id:Number(userId),
+        pickup_location: pickup.value,
+        drop_location: drop.value,
+        service: activeVal(svcChips),
+        urgency: activeVal(urgChips),
+        patient_name: pname.value,
+        patient_age: page.value,
+        patient_gender: pgender.value,
+        instructions: ins.value
+      })
+    });
+    const data = await res.json();
+    if(res.ok){
+      showOverlay("imges/icons8-accept-100.png","Your request was submitted!");
+      localStorage.setItem("activeRide", JSON.stringify(data));
+
+      // ✅ الحصول على ID من الاستجابة
+      const rideId = data.id || data.request_id || data.request?.id;
+      if(!rideId){
+        console.error("⚠️ السيرفر ما رجعش ID:", data);
+        alert("Server response missing ride ID!");
+        return;
+      }
+
+      // تحويل للـ thank-you مع ID
+      setTimeout(()=>location.href=`thank-you.html?rid=${rideId}`,1200);
+
+    } else {
+      showOverlay("imges/icons8-cancel-100.png",data.error||"Failed to submit");
+      setTimeout(()=>overlay.style.display="none",2000);
+    }
+  }catch(err){
+    showOverlay("imges/icons8-cancel-100.png","Server error.");
+    setTimeout(()=>overlay.style.display="none",2000);
+  }
+});
+</script>
+</body>
+</html>
